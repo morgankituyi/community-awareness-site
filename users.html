@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Community Users</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Montserrat', Arial, sans-serif; background: #e8f5e9; color: #2e7d32; margin: 0; }
+    header { background: #1b5e20; color: white; padding: 1rem; text-align: center; }
+    nav { display: flex; justify-content: center; background: #388e3c; box-shadow: 0 2px 16px #388e3c33; backdrop-filter: blur(2px); }
+    nav a { color: white; padding: 0.8rem 1rem; text-decoration: none; font-weight: bold; }
+    nav a:hover { background: #66bb6a; color: #1b5e20; }
+    main { max-width: 900px; margin: 1rem auto; padding: 0 1rem; }
+    .user-list { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; }
+    .user-card {
+      background: white;
+      border-radius: 6px;
+      box-shadow: 0 0 8px #a5d6a7;
+      padding: 1rem;
+      width: 250px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s, transform 0.8s;
+    }
+    .user-card.visible {
+      opacity: 1;
+      transform: none;
+    }
+    .user-card img {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 50%;
+      margin-bottom: 0.5rem;
+      box-shadow: 0 0 4px #81c784;
+    }
+    .user-card h3 { margin: 0.5rem 0 0.2rem; color: blue; }
+    .user-card p { margin: 0.2rem 0; font-size: 0.95rem; }
+    .user-card p strong { color: black; }
+    @media (max-width: 600px) {
+      .user-list { flex-direction: column; align-items: center; }
+      .user-card { width: 90vw; }
+    }
+    /* Scroll-to-top button */
+    #scrollTopBtn {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      background: linear-gradient(90deg, #388e3c 60%, #43a047 100%);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      font-size: 1.7rem;
+      box-shadow: 0 2px 12px #388e3c44;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+    }
+    #scrollTopBtn:hover {
+      background: #b2ff59;
+      color: #22543d;
+      box-shadow: 0 6px 24px #388e3c88;
+      transform: scale(1.08);
+    }
+    /* Testimonials Section */
+    .testimonials {
+      background: linear-gradient(120deg, #f1f8e9 60%, #e0f7fa 100%);
+      border-radius: 18px;
+      box-shadow: 0 8px 32px #388e3c22;
+      padding: 2.5rem 1.5rem 2rem 1.5rem;
+      margin: 2rem 0;
+      text-align: center;
+      animation: fadeIn 1.2s;
+      position: relative;
+    }
+    .testimonials h2 {
+      color: #388e3c;
+      margin-bottom: 2rem;
+      font-size: 2.1rem;
+      font-weight: 700;
+    }
+    .testimonial-slider {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .testimonial-card {
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 8px 32px #388e3c22;
+      padding: 2rem 1.5rem 1.5rem 1.5rem;
+      max-width: 340px;
+      min-width: 220px;
+      flex: 1 1 220px;
+      transition: transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s, transform 0.8s;
+    }
+    .testimonial-card.visible {
+      opacity: 1;
+      transform: none;
+    }
+    .testimonial-card:hover {
+      transform: translateY(-8px) scale(1.03);
+      box-shadow: 0 6px 24px #388e3c22;
+    }
+    .testimonial-card p {
+      font-style: italic;
+      color: #333;
+      margin-bottom: 1.2rem;
+      position: relative;
+      padding-left: 2.2rem;
+    }
+    .testimonial-card p::before {
+      content: '\201C';
+      font-family: serif;
+      font-size: 2.2rem;
+      color: #b2dfdb;
+      position: absolute;
+      left: 0.2rem;
+      top: -0.5rem;
+    }
+    .testimonial-user {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      justify-content: center;
+    }
+    .testimonial-user img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid #388e3c44;
+      object-fit: cover;
+    }
+    .testimonial-user span {
+      color: #388e3c;
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+    /* Animated Counters Section */
+    .counters {
+      background: #e8f5e9;
+      border-radius: 18px;
+      box-shadow: 0 4px 24px #388e3c11;
+      padding: 2.5rem 1.5rem 2rem 1.5rem;
+      margin: 2rem 0;
+      text-align: center;
+      animation: fadeIn 1.2s;
+    }
+    .counters h2 {
+      color: #388e3c;
+      margin-bottom: 2rem;
+      font-size: 2.1rem;
+      font-weight: 700;
+    }
+    .counter-list {
+      display: flex;
+      gap: 2.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .counter-card {
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 4px 16px #388e3c22;
+      padding: 2rem 1.5rem;
+      min-width: 180px;
+      flex: 1 1 180px;
+      transition: transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      margin-bottom: 1.5rem;
+    }
+    .counter-card:hover {
+      transform: translateY(-8px) scale(1.03);
+      box-shadow: 0 6px 24px #388e3c22;
+    }
+    .counter {
+      font-size: 2.7rem;
+      color: #388e3c;
+      font-weight: 700;
+      display: block;
+      margin-bottom: 0.7rem;
+      font-family: 'Montserrat', Arial, sans-serif;
+    }
+    .section-divider {
+      width: 80%;
+      margin: 2.5rem auto 2rem auto;
+      border-top: 2px dashed #b2dfdb;
+      opacity: 0.5;
+    }
+    /* Floating Help/Chat Button */
+    #helpBtn {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: linear-gradient(120deg, #43a047 60%, #388e3c 100%);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 56px;
+      height: 56px;
+      font-size: 2rem;
+      box-shadow: 0 4px 24px #388e3c55;
+      cursor: pointer;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+    }
+    #helpBtn:hover {
+      background: #b2ff59;
+      color: #22543d;
+      box-shadow: 0 8px 32px #388e3c99;
+      transform: scale(1.12);
+    }
+    .footer-cta {
+      background: linear-gradient(90deg, #388e3c 60%, #43a047 100%);
+      color: #fff;
+      padding: 2rem 1rem;
+      text-align: center;
+      border-radius: 18px 18px 0 0;
+      box-shadow: 0 -2px 16px #388e3c33;
+      margin-top: 2rem;
+    }
+    .footer-cta input[type="email"] {
+      padding: 0.6rem 1rem;
+      border-radius: 24px;
+      border: none;
+      margin-right: 0.5rem;
+      font-size: 1rem;
+    }
+    .footer-cta button {
+      padding: 0.6rem 1.2rem;
+      border-radius: 24px;
+      border: none;
+      background: #b2ff59;
+      color: #22543d;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .footer-cta button:hover {
+      background: #388e3c;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Community Users</h1>
+    <nav>
+      <a href="index.html">Home</a>
+    </nav>
+  </header>
+  <!-- Floating Help/Chat Button -->
+  <button id="helpBtn" title="Need help?">
+    <i class="fa-solid fa-comments"></i>
+  </button>
+  <button id="scrollTopBtn" title="Back to top"><span>&uarr;</span></button>
+  <main>
+    <!-- Animated Counters Section -->
+    <section class="counters" id="counters">
+      <h2>Community Impact</h2>
+      <div class="counter-list">
+        <div class="counter-card">
+          <span class="counter" data-target="120">0</span>
+          <p><i class="fa-solid fa-tree" style="color:#388e3c;margin-right:8px;"></i> Trees Planted</p>
+        </div>
+        <div class="counter-card">
+          <span class="counter" data-target="45">0</span>
+          <p><i class="fa-solid fa-calendar-check" style="color:#388e3c;margin-right:8px;"></i> Events Held</p>
+        </div>
+        <div class="counter-card">
+          <span class="counter" data-target="300">0</span>
+          <p><i class="fa-solid fa-users" style="color:#388e3c;margin-right:8px;"></i> Members</p>
+        </div>
+      </div>
+    </section>
+    <!-- Search/Filter Bar -->
+    <div style="text-align:center;margin:2rem 0;">
+      <input type="text" id="userSearch" placeholder="Search members by name..." style="padding:0.7rem 1.2rem;border-radius:24px;border:1px solid #81c784;width:260px;font-size:1rem;">
+    </div>
+    <h2>Meet Our Community Members</h2>
+    <div class="user-list">
+  <!-- ...existing user cards... -->
+      <div class="user-card">
+        <img src="https://scontent.fnbo1-1.fna.fbcdn.net/v/t1.6435-9/80392011_235334284120153_4523154927001796608_n.jpg?_nc_cat=109&ccb=1-7&_nc_sid=86c6b0&_nc_eui2=AeH7LRc-cKlTQVl2lopiBYaQUdHZL8dh9ANR0dkvx2H0A0AeDv12MlVaE7T0Om-5uKiwwg4fMcVnca8jKL_K3fcz&_nc_ohc=kYsqJHTlsVQQ7kNvwH6LFt_&_nc_oc=AdlH9BNJdjZx8QQLUbRdeJa72H8v9CTeWKiEidalfShVnS8hahdmy1pOyzq51g1LoSI&_nc_zt=23&_nc_ht=scontent.fnbo1-1.fna&_nc_gid=H-PLB0wpy5Jpn4ZIJnFH1Q&oh=00_AfaS07m32XBXCufmqTG0aMeiRQW05SWnzCaBYEgR5CYluQ&oe=68E91BDE" alt="Amos Barasa" onclick="openLightbox(this.src)" />
+        <h3>Amos Barasa</h3>
+        <p>Contact: +254705173859</p>
+        <p>Email: amosbarasa072@gmail.com</p>
+        <p><strong>Rank:</strong> Founder & Lead Organizer</p>
+        <div class="user-social">
+          <a href="https://facebook.com/amosbarasa" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="mailto:amosbarasa072@gmail.com" title="Email"><i class="fa-solid fa-envelope"></i></a>
+        </div>
+      </div>
+      <!-- ...other user cards... -->
+      <div class="user-card">
+        <img src="https://scontent.fnbo19-1.fna.fbcdn.net/v/t39.30808-6/480758202_535169512924889_5082673920608995136_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeEG9LhJHWw5tgt7pXKjhVYhGmk97Tet6OgaaT3tN63o6JHPruZBZ2xAVBs3BVBaF4YOdhQZNu9sAqNsHMUF_Cfc&_nc_ohc=Vb6COAb1uJkQ7kNvwHdC64w&_nc_oc=AdlieJbBmxlo5qzSOgGpqIDpELoIox6SkplXirYa37kMnhKbkajU6IqBHuCMFo2bMAM&_nc_zt=23&_nc_ht=scontent.fnbo19-1.fna&_nc_gid=rqLvRbOSEwzySUbE3sU1dQ&oh=00_AfYtoKi10g9LkRu-4X7AUfeFN5vL_sUlrYSEFaBGL3u_8g&oe=68C7B3F5" alt="Phiona Wanjala" />
+        <h3>Phiona Wanjala</h3>
+        <p>Contact: +2547654321</p>
+        <p>Email: phionawanjala@gmail.com</p>
+        <p><strong>Rank:</strong> Senior Member</p>
+        <div class="user-social">
+          <a href="https://facebook.com/phionawanjala" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="mailto:phionawanjala@gmail.com" title="Email"><i class="fa-solid fa-envelope"></i></a>
+        </div>
+      </div>
+      <div class="user-card">
+        <img src="https://scontent.fnbo1-1.fna.fbcdn.net/v/t39.30808-6/495582717_122099351288869949_3827579433281045767_n.jpg?_nc_cat=107&ccb=1-7&_nc_sid=a5f93a&_nc_eui2=AeE92UexzWcRW86Y3Sa7QK2B6dacGcTXYm7p1pwZxNdibmiSa4LhIO7qoq39DDtNonQQ83U4JjnVPgQE6W4A4Pmk&_nc_ohc=CQHkgWD1--MQ7kNvwEUpwIU&_nc_oc=AdnzEC4qXrGiaAIYIMgrodKVR3tgIigFIb0TxalKJtCLII-5tsJv4YoshZ8gJMIHQ3k&_nc_zt=23&_nc_ht=scontent.fnbo1-1.fna&_nc_gid=3hhmrTAIz9PMwxNSnsPHoA&oh=00_AfYEKDQZJEh0ivA1QP5EgDy7SXy4bNTsL5p3rgnpHM2nuQ&oe=68C781F9" alt="Neema Everlyne" />
+        <h3>Neema Everlyne</h3>
+        <p>Contact: +2547334455</p>
+        <p>Email: neemaeverlyne@gmail.com</p>
+        <p><strong>Rank:</strong> Member</p>
+        <div class="user-social">
+          <a href="https://facebook.com/neemaeverlyne" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="mailto:neemaeverlyne@gmail.com" title="Email"><i class="fa-solid fa-envelope"></i></a>
+        </div>
+      </div>
+      <div class="user-card">
+        <img src="https://scontent.fnbo1-1.fna.fbcdn.net/v/t39.30808-6/540253894_122247729416061523_3279964478128478318_n.jpg?_nc_cat=108&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeE-2_Tih-8XsRlqJk4TcZDi8JkKU6INH-DwmQpTog0f4NDYi0CzIJ2l0E47uXKE3_q5gK43R0Z4dWJaKs2yp6_P&_nc_ohc=lffaKn2NJx8Q7kNvwG3dQL1&_nc_oc=Adkb8Y-vAuFfH3MHGDU9A-QptMSidqtXd7WHyg32rpD4o-8wVODtk1eLSk1FT4xtY1Q&_nc_zt=23&_nc_ht=scontent.fnbo1-1.fna&_nc_gid=-gcnj77BCyEdur89UbtCRg&oh=00_AfaCVdu-9RwAFhgqtPFI5EIr3wNl3JHL5HAZkrowk_1ltw&oe=68C790CF" alt="Job Wanjala" />
+        <h3>Job Wanjala</h3>
+        <p>Contact: +254723344556</p>
+        <p>Email: jobwanjala@gmail.com</p>
+        <p><strong>Rank:</strong> Member</p>
+      </div>
+      <div class="user-card">
+        <img src="https://scontent.fnbo1-1.fna.fbcdn.net/v/t39.30808-6/474516395_122135513300545715_5845787958549235879_n.jpg?_nc_cat=110&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeELoAVhA-ZP8dY4PucLUK8YS4yQOWlYRylLjJA5aVhHKciG7ZjNtfSq4G2eIV7eS8HbkZAvycSuigRoT6HahomJ&_nc_ohc=eYfQIu5Jty8Q7kNvwHPj1TQ&_nc_oc=Adl4FE17-hM-h5WuRCcIgf83gH_k8OURwkzXLhyLQ83UsQpx9lPUFEzdaQI6PZrO_so&_nc_zt=23&_nc_ht=scontent.fnbo1-1.fna&_nc_gid=GISPne6wdSr4Rzdm9gHwgw&oh=00_AfYnmXcbh2NT51McLGa9Fv_rPWGkYp-hcf7rY1_Cw8azDg&oe=68C78B28" alt="Anne Barasa" />
+        <h3>Anne Barasa</h3>
+        <p>Contact: +2547455667</p>
+        <p>Email: annebarasa@gmail.com</p>
+        <p><strong>Rank:</strong> Junior Member</p>
+      </div>
+        <div class="user-card">
+          <img src="C:/Users/amosb/AppData/Local/Microsoft/Windows/INetCache/IE/0ZRHGCST/IMG-20250911-WA0054[1].jpg" alt="Sylvia Nekesa" />
+          <h3>Sylvia Wekesa</h3>
+          <p>Contact: +254754896603</p>
+          <p>Email: wekesasylvia@gmail.com</p>
+          <p><strong>Rank:</strong> Member</p>
+        </div>
+    </div>
+    <!-- Testimonials Section -->
+    <section class="testimonials" id="testimonials">
+      <h2>What Our Community Says</h2>
+      <div class="testimonial-slider">
+        <div class="testimonial-card">
+          <p>“This platform inspired me to start a recycling program in my neighborhood!”</p>
+          <div class="testimonial-user">
+            <img src="https://scontent.fnbo19-1.fna.fbcdn.net/v/t39.30808-6/471551638_10162324853454208_1089211342357398311_n.jpg?_nc_cat=104&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeErVTh-0RukEsvFKHiNqF40jMoax1uKKf2MyhrHW4op_WZbn4XA0oPEAjfkW7F95NnKAz_oLnsV-h1xO8ZU8B4X&_nc_ohc=T3ZyYOq5yxUQ7kNvwFMV3g7&_nc_oc=Adl1HacK_ll0kQzY1OAeB9LwLu8noQOgHMYHV1BtKV8Vj8G5V7ns7u3KMx1CUc6UQPs&_nc_zt=23&_nc_ht=scontent.fnbo19-1.fna&_nc_gid=SxXkqq-Lqze9H90-3OdvPg&oh=00_Afb2PbZRQuvYAWscXoofg60udVpkk9NKaq9Tg_C8Kbx_tw&oe=68C8D59B" alt="Hon. Ken Lusaka" />
+            <span>Hon. Ken Lusaka</span>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <p>“I love the events and the sense of community. It’s truly making a difference.”</p>
+          <div class="testimonial-user">
+            <img src="https://scontent.fnbo19-1.fna.fbcdn.net/v/t39.30808-6/332756667_622220689705986_4998257749205994076_n.jpg?_nc_cat=104&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeHo6YIxiVCsv2nUq1fdkM1bM2bIjUKqq5UzZsiNQqqrldpBSLnljygX_2NbyCNPoXVFUVOUuy_fq9t-oap71ayN&_nc_ohc=i6_qrcTe7T4Q7kNvwEQQbMl&_nc_oc=AdkkXkdIBU2ekLKdj6nTugFgS-D1Dy6SA9cC_B6RYqV-TiinZSrvIoMyAjwvjbyiw8c&_nc_zt=23&_nc_ht=scontent.fnbo19-1.fna&_nc_gid=BY1MWV7zGdQBdGQP_u-5cQ&oh=00_AfakT1lPf8mL93y78i9JXNPaZJZQH3qCIh_T16NzMcw3aA&oe=68C8A9DE" alt="Hon. Jack Wamboka" />
+            <span>Hon. Jack Wamboka</span>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <p>“The resources and tips helped me reduce my carbon footprint!”</p>
+          <div class="testimonial-user">
+            <img src="https://scontent.fnbo19-1.fna.fbcdn.net/v/t39.30808-6/501215759_3997150500599944_5764356093585261991_n.jpg?_nc_cat=104&ccb=1-7&_nc_sid=a5f93a&_nc_eui2=AeGawN9vTuV0dsg6MR2RyIlC5nhkGlxUJbDmeGQaXFQlsIJvCMidOO6w7zScQpCgztK4bi0xgtOm-1ARpDO_Y1a9&_nc_ohc=S4VFgpYMEW0Q7kNvwGGRNEu&_nc_oc=AdmXaLAwmISufEHYrNTpB3vf8uA84LSfhYEc9H-Ax4ZFYow-mptzx4shLuwSDY4hhGE&_nc_zt=23&_nc_ht=scontent.fnbo19-1.fna&_nc_gid=NOi_psxfkSBWcrWZ4wK_Iw&oh=00_AfZMNQS6zG_aGP1-Iq0JKg-Crjwq1iAtJKwKRhEUXARePg&oe=68C8CB14" alt="Mr. Chrispinus Mutongoi" />
+            <span>Mr. Chrispinus Mutongoi</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="footer-cta">
+      <h3>Stay Connected!</h3>
+      <p>Sign up for our newsletter to get the latest updates and events.</p>
+      <form>
+        <input type="email" placeholder="Your email" required>
+        <button type="submit">Subscribe</button>
+      </form>
+      <div class="footer-social">
+        <a href="#"><i class="fab fa-facebook-f"></i></a>
+        <a href="#"><i class="fab fa-twitter"></i></a>
+        <a href="#"><i class="fab fa-instagram"></i></a>
+        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+      </div>
+      <p style="margin-top:1rem;">&copy; 2025 Community Users. All rights reserved.</p>
+    </div>
+  </footer>
+  <!-- Lightbox Overlay -->
+  <div id="lightboxOverlay" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(34,34,34,0.85);z-index:999;align-items:center;justify-content:center;">
+    <span style="position:absolute;top:32px;right:48px;font-size:2.5rem;color:#fff;cursor:pointer;z-index:1001;" onclick="closeLightbox()">&times;</span>
+    <img id="lightboxImg" src="" style="max-width:90vw;max-height:80vh;border-radius:16px;box-shadow:0 8px 32px #388e3c88;z-index:1000;" />
+  </div>
+  <script>
+    // User search/filter functionality
+    document.addEventListener('DOMContentLoaded', function() {
+      const searchInput = document.getElementById('userSearch');
+      const userCards = document.querySelectorAll('.user-card');
+      searchInput.addEventListener('input', function() {
+        const query = this.value.toLowerCase();
+        userCards.forEach(card => {
+          const name = card.querySelector('h3').textContent.toLowerCase();
+          card.style.display = name.includes(query) ? '' : 'none';
+        });
+      });
+    });
+    // Animated Counters
+    function animateCounters() {
+      document.querySelectorAll('.counter').forEach(counter => {
+        const target = +counter.getAttribute('data-target');
+        let count = 0;
+        const increment = Math.max(1, Math.ceil(target / 60));
+        function update() {
+          count += increment;
+          if (count > target) count = target;
+          counter.textContent = count;
+          if (count < target) requestAnimationFrame(update);
+        }
+        update();
+      });
+    }
+    document.addEventListener('DOMContentLoaded', animateCounters);
+    // Show/hide scroll-to-top button
+    const scrollBtn = document.getElementById('scrollTopBtn');
+    window.addEventListener('scroll', function() {
+      if (window.scrollY > 300) {
+        scrollBtn.style.display = 'flex';
+      } else {
+        scrollBtn.style.display = 'none';
+      }
+    });
+    scrollBtn.addEventListener('click', function() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    // Animated entrance for cards
+    document.addEventListener('DOMContentLoaded', function() {
+      const animatedEls = document.querySelectorAll('.user-card, .testimonial-card');
+      animatedEls.forEach((el, i) => {
+        setTimeout(() => {
+          el.classList.add('visible');
+        }, 200 + i * 120);
+      });
+    });
+    // Help/Chat button click
+    document.getElementById('helpBtn').onclick = function() {
+      alert('How can we help you today?');
+    };
+    // Gallery Lightbox
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxOverlay').style.display = 'flex';
+    }
+    function closeLightbox() {
+      document.getElementById('lightboxOverlay').style.display = 'none';
+    }
+    document.getElementById('lightboxOverlay').addEventListener('click', function(e) {
+      if (e.target === this) closeLightbox();
+    });
+  </script>
+</body>
+</html>

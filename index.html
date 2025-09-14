@@ -1,0 +1,1216 @@
+    <!-- Event Calendar / Timeline Section (Optimized & Interactive) -->
+    <section id="events" style="margin:2rem 0;">
+      <h2>Upcoming & Past Events</h2>
+      <div style="display:flex;flex-direction:column;gap:1rem;max-width:700px;margin:auto;">
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:flex-end;margin-bottom:0.5rem;">
+          <select id="eventFilter" style="padding:0.4rem 1rem;border-radius:8px;border:1px solid #b2dfdb;">
+            <option value="all">All Events</option>
+            <option value="upcoming">Upcoming</option>
+            <option value="past">Past</option>
+          </select>
+          <select id="eventSort" style="padding:0.4rem 1rem;border-radius:8px;border:1px solid #b2dfdb;">
+            <option value="desc">Newest First</option>
+            <option value="asc">Oldest First</option>
+          </select>
+        </div>
+        <div id="eventCards"></div>
+      </div>
+    </section>
+
+    <!-- Blog / News Section (Optimized & Interactive) -->
+    <section id="blog" style="margin:2rem 0;">
+      <h2>Community News & Stories</h2>
+      <div style="display:flex;flex-direction:column;gap:1rem;max-width:700px;margin:auto;">
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:flex-end;margin-bottom:0.5rem;">
+          <select id="blogFilter" style="padding:0.4rem 1rem;border-radius:8px;border:1px solid #b2dfdb;">
+            <option value="all">All Posts</option>
+            <option value="recent">Recent</option>
+            <option value="older">Older</option>
+          </select>
+          <select id="blogSort" style="padding:0.4rem 1rem;border-radius:8px;border:1px solid #b2dfdb;">
+            <option value="desc">Newest First</option>
+            <option value="asc">Oldest First</option>
+          </select>
+        </div>
+        <div id="blogCards" style="display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;"></div>
+      </div>
+    </section>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Favicon for branding -->
+  <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/616/616494.png" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Community Awareness</title>
+    <!-- Google Fonts: Modern, elegant fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Quicksand:wght@500;700&family=Playfair+Display:wght@700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <style>
+      /* Section reveal animation */
+      section {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      section.visible {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: 'Inter', 'Quicksand', 'Montserrat', Arial, sans-serif;
+        margin: 0;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #e8f5e9 0%, #b2dfdb 100%) fixed;
+        color: #22543d;
+        font-size: 1.08rem;
+        letter-spacing: 0.01em;
+        position: relative;
+        overflow-x: hidden;
+        /* Animated gradient background */
+        background: linear-gradient(120deg, #e8f5e9 0%, #b2dfdb 100%, #43a047 100%);
+        animation: gradientBG 12s ease-in-out infinite alternate;
+      }
+      @keyframes gradientBG {
+        0% { background-position: 0% 50%; }
+        100% { background-position: 100% 50%; }
+      }
+      .glass-card {
+        background: rgba(255,255,255,0.7);
+        box-shadow: 0 8px 32px #388e3c22;
+        border-radius: 18px;
+        backdrop-filter: blur(8px);
+        border: 1px solid #b2dfdb44;
+        padding: 2rem 1.5rem;
+        margin-bottom: 2rem;
+      }
+      .featured-quote {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.5rem;
+        color: #388e3c;
+        background: linear-gradient(90deg, #e0f7fa 60%, #b2dfdb 100%);
+        border-radius: 12px;
+        box-shadow: 0 2px 12px #388e3c22;
+        padding: 1.2rem 2rem;
+        margin: 2rem auto;
+        max-width: 600px;
+        text-align: center;
+        position: relative;
+      }
+      .featured-quote::before {
+        content: '\201C';
+        font-size: 3rem;
+        color: #b2ff59;
+        position: absolute;
+        left: 1rem;
+        top: 0.2rem;
+      }
+      .featured-quote::after {
+        content: '\201D';
+        font-size: 3rem;
+        color: #b2ff59;
+        position: absolute;
+        right: 1rem;
+        bottom: 0.2rem;
+      }
+      .carousel {
+        width: 100%;
+        max-width: 900px;
+        margin: 2rem auto 0 auto;
+        position: relative;
+        overflow: hidden;
+        border-radius: 18px;
+        box-shadow: 0 4px 24px #388e3c22;
+      }
+      .carousel-slide {
+        display: none;
+        width: 100%;
+        height: 320px;
+        object-fit: cover;
+        border-radius: 18px;
+      }
+      .carousel-slide.active {
+        display: block;
+        animation: fadeIn 1.2s;
+      }
+      .carousel-controls {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        transform: translateY(-50%);
+        z-index: 2;
+      }
+      .carousel-btn {
+        background: rgba(67,160,71,0.8);
+        color: #fff;
+        border: none;
+        border-radius: 50%;
+        width: 48px;
+        height: 48px;
+        font-size: 2rem;
+        cursor: pointer;
+        box-shadow: 0 2px 8px #388e3c33;
+        transition: background 0.2s;
+      }
+      .carousel-btn:hover {
+        background: #b2ff59;
+        color: #22543d;
+      }
+  /* Removed misplaced HTML from style block */
+      body::before {
+        content: '';
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: url('https://png.pngtree.com/png-clipart/20230810/original/pngtree-green-leaf-plant-branch-clipart-png-image_10607344.png') repeat-y left 0 top 0/200px auto,
+                    url('https://png.pngtree.com/png-clipart/20230810/original/pngtree-green-leaf-plant-branch-clipart-png-image_10607344.png') repeat-y right 0 top 0/200px auto;
+        opacity: 0.07;
+        z-index: 0;
+        pointer-events: none;
+      }
+      header {
+        background: linear-gradient(90deg, #388e3c 60%, #43a047 100%);
+        color: white;
+        padding: 2.5rem 1rem 1.5rem 1rem;
+        text-align: center;
+        font-family: 'Montserrat', Arial, sans-serif;
+        font-size: 2.5rem;
+        letter-spacing: 0.04em;
+        box-shadow: 0 2px 16px #388e3c33;
+        border-bottom-left-radius: 24px;
+        border-bottom-right-radius: 24px;
+        position: relative;
+        z-index: 1;
+      }
+      header .fa-leaf {
+        color: #b2ff59;
+        margin-right: 0.5rem;
+        font-size: 2.2rem;
+        vertical-align: middle;
+        filter: drop-shadow(0 2px 4px #388e3c88);
+      }
+      nav {
+        display: flex;
+        justify-content: center;
+        background: #43a047;
+        gap: 0.5rem;
+        box-shadow: 0 2px 8px #388e3c22;
+        border-radius: 0 0 16px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    transition: box-shadow 0.3s;
+      }
+      nav a {
+        color: white;
+        padding: 0.8rem 1.2rem;
+        text-decoration: none;
+        font-weight: 700;
+        font-family: 'Montserrat', Arial, sans-serif;
+        font-size: 1.08rem;
+        border-radius: 8px;
+        transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+        position: relative;
+      }
+      nav a:hover {
+        background: #b2ff59;
+        color: #22543d;
+        box-shadow: 0 2px 12px #388e3c44;
+        text-shadow: 0 1px 2px #fff8;
+      }
+      main {
+        max-width: 1000px;
+        margin: 1.5rem auto 2rem auto;
+        padding: 0 1.5rem;
+        position: relative;
+        z-index: 1;
+      }
+      .hero {
+        background: linear-gradient(120deg, #388e3c99 0%, #b2dfdbcc 100%), url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;
+        border-radius: 18px;
+        box-shadow: 0 4px 24px #388e3c22;
+        padding: 3.5rem 1.5rem 3rem 1.5rem;
+        margin-bottom: 2rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+        animation: fadeIn 1.2s;
+        min-height: 340px;
+      }
+      .hero::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: linear-gradient(120deg, #388e3c99 0%, #b2dfdbcc 100%);
+        z-index: 0;
+        border-radius: 18px;
+      }
+      .hero > * {
+        position: relative;
+        z-index: 1;
+      }
+      .hero h2 {
+        animation: heroTextFade 1.2s;
+      }
+      @keyframes heroTextFade {
+        from { opacity: 0; transform: translateY(40px); }
+        to { opacity: 1; transform: none; }
+      }
+      .hero h2 {
+        font-size: 2.2rem;
+        color: #22543d;
+        margin-bottom: 0.5rem;
+        font-family: 'Montserrat', Arial, sans-serif;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+      }
+      .hero p {
+        font-size: 1.18rem;
+        color: #388e3c;
+        margin-bottom: 1.2rem;
+        font-family: 'Quicksand', Arial, sans-serif;
+      }
+      .hero .cta-btn {
+        background: linear-gradient(90deg, #388e3c 60%, #43a047 100%);
+        color: #fff;
+        font-size: 1.1rem;
+        font-weight: 700;
+        border: none;
+        border-radius: 8px;
+        padding: 0.7rem 2.2rem;
+        box-shadow: 0 2px 8px #388e3c33;
+        cursor: pointer;
+        transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+        margin-top: 0.5rem;
+      }
+      .hero .cta-btn:hover {
+        background: #b2ff59;
+        color: #22543d;
+        box-shadow: 0 4px 16px #388e3c44;
+      }
+      .banner {
+        background-image: url('https://png.pngtree.com/thumb_back/fw800/background/20240806/pngtree-a-man-plants-young-tree-in-his-backyard-image_16142838.jpg');
+        background-size: cover;
+        background-position: center;
+        height: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2rem;
+        font-weight: bold;
+        text-shadow: 1px 1px 4px #000a;
+        margin-bottom: 1rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 12px #388e3c33;
+        animation: fadeIn 1.2s;
+      }
+      .article {
+        background: linear-gradient(90deg, #e8f5e9 60%, #b2dfdb 100%);
+        border-radius: 10px;
+        box-shadow: 0 0 12px #a5d6a7;
+        padding: 1.2rem;
+        margin-bottom: 1.2rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 1.2rem;
+        transition: box-shadow 0.2s, transform 0.2s;
+        animation: fadeInUp 1s;
+      }
+      .article:hover {
+        box-shadow: 0 4px 24px #388e3c44;
+        transform: translateY(-2px) scale(1.01);
+      }
+      .article img {
+        width: 140px;
+        height: 100px;
+        object-fit: cover;
+        border-radius: 8px;
+        box-shadow: 0 0 8px #81c784;
+        flex-shrink: 0;
+      }
+      .article-content {
+        flex: 1;
+      }
+      .gallery {
+  position: relative;
+  max-width: 800px;
+  margin: 2rem auto;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 0 16px #81c784;
+  overflow: hidden;
+  max-width: 800px;
+  margin: 2rem auto;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 0 16px #81c784;
+      }
+      .slides {
+  position: relative;
+  width: 100%;
+  height: 400px;
+      }
+      .slides img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+  opacity: 0;
+  transition: opacity 0.7s cubic-bezier(.77,0,.18,1);
+      }
+      .slides img.active {
+  opacity: 1 !important;
+      }
+      .slider-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background-color: rgba(56, 142, 60, 0.7);
+        border: none;
+        color: white;
+        font-size: 2rem;
+        cursor: pointer;
+        padding: 0 0.7rem;
+        border-radius: 6px;
+        user-select: none;
+        transition: background 0.2s, box-shadow 0.2s;
+        z-index: 2;
+      }
+      .slider-btn:hover {
+        background-color: #b2ff59;
+        color: #22543d;
+        box-shadow: 0 2px 8px #388e3c44;
+      }
+      .prev { left: 10px; }
+      .next { right: 10px; }
+      form {
+        background: linear-gradient(90deg, #e8f5e9 60%, #b2dfdb 100%);
+        border-radius: 10px;
+        padding: 1.2rem;
+        box-shadow: 0 0 12px #a5d6a7;
+        max-width: 420px;
+        margin: auto;
+        animation: fadeInUp 1s;
+      }
+      label {
+        display: block;
+        margin: 0.5rem 0 0.2rem;
+        color: #22543d;
+        font-weight: 700;
+      }
+      input, textarea {
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid #81c784;
+        border-radius: 6px;
+        box-sizing: border-box;
+        font-family: 'Quicksand', Arial, sans-serif;
+        font-size: 1rem;
+        margin-bottom: 0.7rem;
+      }
+      button {
+        background: linear-gradient(90deg, #388e3c 60%, #43a047 100%);
+        color: white;
+        border: none;
+        padding: 0.7rem 1.5rem;
+        margin-top: 0.5rem;
+        cursor: pointer;
+        border-radius: 6px;
+        font-size: 1.08rem;
+        font-weight: 700;
+        transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+        box-shadow: 0 2px 8px #388e3c33;
+      }
+      button:hover {
+  background: #b2ff59;
+  color: #22543d;
+  box-shadow: 0 8px 24px #388e3c55;
+  transform: translateY(-2px) scale(1.03);
+      }
+      .hidden { display: none; }
+      .user-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        justify-content: center;
+        margin-top: 32px;
+      }
+      .user-card {
+        background: linear-gradient(120deg, #e8f5e9 60%, #b2dfdb 100%);
+        border-radius: 12px;
+        padding: 20px;
+        width: 260px;
+        box-shadow: 0 2px 12px #388e3c22;
+        transition: box-shadow 0.2s, transform 0.2s;
+        animation: fadeInUp 1s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .user-card:hover {
+  box-shadow: 0 12px 32px #388e3c55;
+  transform: translateY(-6px) scale(1.04);
+  border: 1.5px solid #b2ff59;
+      }
+      .user-card h3 {
+        margin: 0 0 8px 0;
+        font-size: 1.2em;
+        color: #1976d2;
+        font-family: 'Montserrat', Arial, sans-serif;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      .user-card p {
+        margin: 4px 0;
+        color: #22543d;
+        font-family: 'Quicksand', Arial, sans-serif;
+      }
+      .user-card p strong {
+        color: #111;
+        font-weight: 700;
+      }
+      .user-card img {
+        width: 100px;
+        height: 100px;
+        object-fit: cover;
+        border-radius: 50%;
+        margin-bottom: 0.5rem;
+        box-shadow: 0 0 8px #81c784;
+        border: 3px solid #b2ff59;
+      }
+      footer {
+        text-align: center;
+        padding: 1.2rem;
+        background: linear-gradient(90deg, #388e3c 60%, #43a047 100%);
+        color: white;
+        margin-top: 2rem;
+        border-top-left-radius: 18px;
+        border-top-right-radius: 18px;
+        font-size: 1.08rem;
+        box-shadow: 0 -2px 12px #388e3c33;
+      }
+      @media (max-width: 600px) {
+        nav { flex-direction: column; }
+        .banner { font-size: 1.5rem; height: 120px; }
+        .article { flex-direction: column; align-items: stretch; }
+        .article img { width: 100%; height: 120px; }
+        .user-list { flex-direction: column; align-items: center; }
+        .user-card { width: 90vw; }
+        .hero { padding: 1.2rem 0.5rem; }
+      .counter-list { flex-direction: column; gap: 1.2rem; }
+      }
+      /* Scroll-to-top button */
+      #scrollTopBtn {
+        position: fixed;
+        bottom: 32px;
+        right: 32px;
+        background: linear-gradient(90deg, #388e3c 60%, #43a047 100%);
+        color: #fff;
+        border: none;
+        border-radius: 50%;
+        width: 48px;
+        height: 48px;
+        font-size: 1.7rem;
+        box-shadow: 0 2px 12px #388e3c44;
+        cursor: pointer;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+      }
+      #scrollTopBtn:hover {
+        background: #b2ff59;
+        color: #22543d;
+        box-shadow: 0 6px 24px #388e3c88;
+        transform: scale(1.08);
+  }
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: none; }
+      }
+      @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(40px); }
+        to { opacity: 1; transform: none; }
+      }
+      /* Animated Counters Section */
+      .counters {
+  .section-divider {
+    width: 80%;
+    margin: 2.5rem auto 2rem auto;
+    border-top: 2px dashed #b2dfdb;
+    opacity: 0.5;
+  }
+      background: #e8f5e9;
+      border-radius: 18px;
+      box-shadow: 0 4px 24px #388e3c11;
+      padding: 2.5rem 1.5rem 2rem 1.5rem;
+      margin-bottom: 2rem;
+      text-align: center;
+      animation: fadeIn 1.2s;
+    }
+    .counters h2 {
+      color: #388e3c;
+      margin-bottom: 2rem;
+      font-size: 2.1rem;
+      font-weight: 700;
+    }
+    .counter-list {
+      display: flex;
+      gap: 2.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .counter-card {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 4px 16px #388e3c22;
+  padding: 2rem 1.5rem;
+  min-width: 180px;
+  flex: 1 1 180px;
+  transition: transform 0.3s, box-shadow 0.3s;
+  position: relative;
+  margin-bottom: 1.5rem;
+    }
+    .counter-card:hover {
+      transform: translateY(-8px) scale(1.03);
+      box-shadow: 0 6px 24px #388e3c22;
+    }
+    .counter {
+  font-size: 2.7rem;
+  color: #388e3c;
+  font-weight: 700;
+  display: block;
+  margin-bottom: 0.7rem;
+  font-family: 'Montserrat', Arial, sans-serif;
+    }
+    /* Testimonials Section */
+    .testimonials {
+  background: linear-gradient(120deg, #f1f8e9 60%, #e0f7fa 100%);
+  border-radius: 18px;
+  box-shadow: 0 8px 32px #388e3c22;
+  padding: 2.5rem 1.5rem 2rem 1.5rem;
+  margin-bottom: 2rem;
+  text-align: center;
+  animation: fadeIn 1.2s;
+  position: relative;
+    }
+    .testimonials h2 {
+      color: #388e3c;
+      margin-bottom: 2rem;
+      font-size: 2.1rem;
+      font-weight: 700;
+    }
+    .testimonial-slider {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .testimonial-card {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 8px 32px #388e3c22;
+  padding: 2rem 1.5rem 1.5rem 1.5rem;
+  max-width: 340px;
+  min-width: 220px;
+  flex: 1 1 220px;
+  transition: transform 0.3s, box-shadow 0.3s;
+  position: relative;
+  margin-bottom: 1.5rem;
+    }
+    .testimonial-card:hover {
+      transform: translateY(-8px) scale(1.03);
+      box-shadow: 0 6px 24px #388e3c22;
+    }
+    .testimonial-card p {
+      font-style: italic;
+      color: #333;
+      margin-bottom: 1.2rem;
+      position: relative;
+      padding-left: 2.2rem;
+    }
+    .testimonial-card p::before {
+      content: '\201C';
+      font-family: serif;
+      font-size: 2.2rem;
+      color: #b2dfdb;
+      position: absolute;
+      left: 0.2rem;
+      top: -0.5rem;
+    }
+    .testimonial-user {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      justify-content: center;
+    }
+    .testimonial-user img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid #388e3c44;
+      object-fit: cover;
+    }
+    .testimonial-user span {
+      color: #388e3c;
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+  </style>
+  </style>
+</head>
+<body>
+  <!-- Modals for interactivity -->
+  <div id="eventModal" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(34,34,34,0.85);z-index:9999;align-items:center;justify-content:center;">
+    <div style="background:#fff;padding:2rem 1.5rem;border-radius:16px;max-width:400px;box-shadow:0 8px 32px #388e3c88;position:relative;">
+      <span style="position:absolute;top:12px;right:18px;font-size:2rem;color:#388e3c;cursor:pointer;" onclick="closeEventModal()">&times;</span>
+      <h3 id="eventModalTitle"></h3>
+      <p id="eventModalDate" style="font-weight:bold;color:#388e3c;"></p>
+      <p id="eventModalDesc"></p>
+    </div>
+  </div>
+  <div id="eventModal" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(34,34,34,0.85);z-index:9999;align-items:center;justify-content:center;">
+    <div style="background:#fff;padding:2rem 1.5rem;border-radius:16px;max-width:400px;box-shadow:0 8px 32px #388e3c88;position:relative;">
+      <span style="position:absolute;top:12px;right:18px;font-size:2rem;color:#388e3c;cursor:pointer;" onclick="closeEventModal()" tabindex="0" aria-label="Close event modal">&times;</span>
+      <h3 id="eventModalTitle"></h3>
+      <p id="eventModalDate" style="font-weight:bold;color:#388e3c;"></p>
+      <p id="eventModalDesc"></p>
+    </div>
+  </div>
+  <div id="blogModal" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(34,34,34,0.85);z-index:9999;align-items:center;justify-content:center;">
+    <div style="background:#fff;padding:2rem 1.5rem;border-radius:16px;max-width:400px;box-shadow:0 8px 32px #388e3c88;position:relative;">
+      <span style="position:absolute;top:12px;right:18px;font-size:2rem;color:#388e3c;cursor:pointer;" onclick="closeBlogModal()" tabindex="0" aria-label="Close blog modal">&times;</span>
+      <h3 id="blogModalTitle"></h3>
+      <p id="blogModalDesc"></p>
+    </div>
+  </div>
+      <style>
+        .event-card, .blog-card {
+          background: rgba(255,255,255,0.85);
+          border-radius: 14px;
+          box-shadow: 0 2px 12px #388e3c22;
+          padding: 1.2rem 1rem;
+          font-family: 'Quicksand', Arial, sans-serif;
+          font-size: 1.08rem;
+          border: 1.5px solid #b2dfdb44;
+          cursor: pointer;
+          transition: box-shadow 0.2s, transform 0.2s, background 0.2s;
+          text-align: left;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.3rem;
+        }
+        .event-card:hover, .blog-card:hover {
+          box-shadow: 0 8px 24px #388e3c55;
+          background: #e8f5e9;
+          transform: translateY(-2px) scale(1.03);
+        }
+        @media (max-width: 700px) {
+          #events > div, #blog > div {
+            max-width: 98vw !important;
+          }
+          .event-card, .blog-card {
+            font-size: 1rem;
+            padding: 1rem 0.7rem;
+          }
+        }
+      </style>
+  <!-- Loading Spinner -->
+  <div id="loadingSpinner" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(255,255,255,0.7);z-index:9999;align-items:center;justify-content:center;"><div style="border:8px solid #b2dfdb;border-top:8px solid #388e3c;border-radius:50%;width:60px;height:60px;animation:spin 1s linear infinite;"></div></div>
+  <style>@keyframes spin { 0% { transform: rotate(0deg);} 100% { transform: rotate(360deg);} }</style>
+  <a href="#mainContent" class="skip-link" style="position:absolute;left:-999px;top:auto;width:1px;height:1px;overflow:hidden;background:#22543d;color:#fff;padding:8px;z-index:1000;">Skip to main content</a>
+  <header>
+    <i class="fa-solid fa-leaf" aria-hidden="true"></i> Community Awareness Campaign
+  </header>
+  <div id="mainContent"></div>
+  <nav>
+    <a href="#home" onclick="showSection('home')">Home</a>
+    <a href="#awareness" onclick="showSection('awareness')">Awareness</a>
+    <a href="#gallery" onclick="showSection('gallery')">Gallery</a>
+    <a href="#volunteer" onclick="showSection('volunteer')">Volunteer</a>
+    <a href="#contact" onclick="showSection('contact')">Contact</a>
+    <a href="users.html">Users</a>
+  </nav>
+    <!-- Banner Image -->
+    <div class="banner">
+      Protect Our Environment, Protect Our Future
+    </div>
+    <!-- Home Section -->
+    <section class="hero" id="home" style="position:relative;overflow:hidden;">
+      <div style="position:relative;z-index:1;padding-top:2rem;">
+        <img src="https://www.must.ac.ke/wp-content/uploads/2018/11/Tree-planting-day.jpg" alt="Tree Planting Day" style="width:100%;max-width:600px;border-radius:16px;box-shadow:0 4px 24px #388e3c22;margin:1.5rem auto;display:block;" />
+        <div class="featured-quote" style="margin:2rem auto;max-width:600px;">
+          The greatest threat to our planet is the belief that someone else will save it.
+        </div>
+        <!-- Removed image slide (carousel) below quote -->
+      </div>
+    </section>
+    <!-- Gallery Section -->
+    <section id="gallery">
+      <h2>Photo Gallery</h2>
+      <div class="gallery">
+        <div class="slides" id="slides">
+          <img src="https://static.africa-press.net/ethiopia/sites/50/2021/06/img-60bfa7bebb75a.jpg" alt="Community Event 1" />
+          <img src="https://thumbs.dreamstime.com/b/beach-cleanup-volunteers-collecting-plastic-waste-316544853.jpg" alt="Community Event 2" />
+          <img src="https://static.vecteezy.com/system/resources/previews/022/448/341/large_2x/save-earth-environment-day-poster-go-green-ai-generative-background-images-save-water-free-photo.jpg" alt="Community Event 3" />
+          <img src="https://tse3.mm.bing.net/th/id/OIP.0rO0eyXzfJ4-DO1DgmSaowHaF1?rs=1&pid=ImgDetMain&o=7&rm=3" alt="Community Event 4" />
+        </div>
+        <div id="galleryDots" style="text-align:center;margin:16px 0 0 0;"></div>
+        <button class="slider-btn prev" onclick="changeGallerySlide(-1)">&#10094;</button>
+        <button class="slider-btn next" onclick="changeGallerySlide(1)">&#10095;</button>
+      </div>
+    </section>
+          Join us in spreading the word about protecting nature and living sustainably. Together, we can make a difference for our planet and future generations.
+        </p>
+        <button class="cta-btn" onclick="showSection('volunteer')" style="font-size:1.2rem;padding:0.9rem 2.5rem;box-shadow:0 4px 16px #388e3c44;font-family:'Quicksand',sans-serif;">
+          <i class="fa-solid fa-hands-holding-circle fa-beat" style="color:#b2ff59;margin-right:8px;"></i> Become a Volunteer
+        </button>
+      </div>
+    </section>
+
+    <!-- Awareness Section -->
+    <section id="awareness" class="hidden">
+      <h2>Environmental Awareness Articles</h2>
+      <article class="article">
+        <img src="https://img.freepik.com/premium-photo/people-are-planting-trees-garden-generative-ai_73944-31891.jpg?w=2000" />
+        <div class="article-content">
+          <h3>Plant More Trees</h3>
+          <p>Trees clean the air, provide habitat, and combat climate change. Participate in local tree planting drives and community greening projects.</p>
+        </div>
+      </article>
+      <article class="article">
+        <img src="https://tse4.mm.bing.net/th/id/OIP.-1RXzMYfrPSvcYlUu4vW1AHaEK?cb=ucfimg2ucfimg=1&w=1778&h=1000&rs=1&pid=ImgDetMain&o=7&rm=3" />
+        <div class="article-content">
+          <h3>Reduce Plastic Waste</h3>
+          <p>Plastic pollution is a serious threat. Avoid single-use plastics, recycle properly, and support local bans and clean-up campaigns.</p>
+        </div>
+      </article>
+      <article class="article">
+        <img src="https://www.shutterstock.com/shutterstock/photos/114713482/display_1500/stock-photo-hands-forming-a-circle-with-planet-earth-in-center-and-sky-background-114713482.jpg"/>
+        <div class="article-content">
+          <h3>Community Volunteers</h3>
+          <p>Join hands with your neighbors to keep your community clean and green. Volunteer for local events and awareness programs.</p>
+        </div>
+      </article>
+    </section>
+
+
+      </div>
+    </section>
+
+    <!-- Volunteer Section -->
+    <section id="volunteer" class="hidden">
+      <h2>Volunteer Registration</h2>
+      <form id="volunteerForm" onsubmit="return validateForm()">
+        <label for="name">Full Name:</label>
+        <input type="text" id="name" name="name" required />
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" required />
+        <label for="phone">Phone Number:</label>
+        <input type="tel" id="phone" name="phone" pattern="[0-9]{10,15}" title="Enter 10 to 15 digits" required />
+        <button type="submit">Register</button>
+      </form>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="hidden">
+      <h2>Contact Us</h2>
+      <form id="contactForm" style="max-width:400px;margin:auto;text-align:left;" onsubmit="return submitContactForm()">
+  <label for="contactName">Name:</label>
+  <input type="text" id="contactName" name="contactName" required aria-label="Your Name" />
+  <label for="contactEmail">Email:</label>
+  <input type="email" id="contactEmail" name="contactEmail" required aria-label="Your Email" />
+  <label for="contactMessage">Message:</label>
+  <textarea id="contactMessage" name="contactMessage" rows="4" required aria-label="Your Message"></textarea>
+  <button type="submit" aria-label="Send Message">Send Message</button>
+      </form>
+      <p style="margin-top:1.5rem;">Or email us at: <a href="mailto:amosbarasa072@gmail.com">amosbarasa072@gmail.com</a></p>
+      <p>Follow us on social media:</p>
+      <ul>
+        <li><a href="https://facebook.com/communityawareness" target="_blank">Facebook</a></li>
+        <li><a href="https://twitter.com/communityaware" target="_blank">Twitter</a></li>
+        <li><a href="https://instagram.com/communityawareness" target="_blank">Instagram</a></li>
+      </ul>
+    </section>
+
+    <!-- Users Section -->
+    <section id="users" class="hidden">
+      <h2><i class="fa-solid fa-users"></i> Meet Our Community Members</h2>
+      <div class="user-list">
+        <div class="user-card">
+          <img src="https://scontent.fnbo1-1.fna.fbcdn.net/v/t1.6435-9/80392011_235334284120153_4523154927001796608_n.jpg?_nc_cat=109&ccb=1-7&_nc_sid=86c6b0&_nc_eui2=AeH7LRc-cKlTQVl2lopiBYaQUdHZL8dh9ANR0dkvx2H0A0AeDv12MlVaE7T0Om-5uKiwwg4fMcVnca8jKL_K3fcz&_nc_ohc=kYsqJHTlsVQQ7kNvwH6LFt_&_nc_oc=AdlH9BNJdjZx8QQLUbRdeJa72H8v9CTeWKiEidalfShVnS8hahdmy1pOyzq51g1LoSI&_nc_zt=23&_nc_ht=scontent.fnbo1-1.fna&_nc_gid=H-PLB0wpy5Jpn4ZIJnFH1Q&oh=00_AfaS07m32XBXCufmqTG0aMeiRQW05SWnzCaBYEgR5CYluQ&oe=68E91BDE" alt="Amos Barasa" />
+          <h3>Amos Barasa</h3>
+          <p><i class="fa-solid fa-phone"></i> +254705173859</p>
+          <p><i class="fa-solid fa-envelope"></i> amosbarasa072@gmail.com</p>
+          <p><strong>Rank:</strong> Founder & Lead Organizer</p>
+        </div>
+        <div class="user-card">
+          <img src="https://scontent.fnbo19-1.fna.fbcdn.net/v/t39.30808-6/480758202_535169512924889_5082673920608995136_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeEG9LhJHWw5tgt7pXKjhVYhGmk97Tet6OgaaT3tN63o6JHPruZBZ2xAVBs3BVBaF4YOdhQZNu9sAqNsHMUF_Cfc&_nc_ohc=Vb6COAb1uJkQ7kNvwHdC64w&_nc_oc=AdlieJbBmxlo5qzSOgGpqIDpELoIox6SkplXirYa37kMnhKbkajU6IqBHuCMFo2bMAM&_nc_zt=23&_nc_ht=scontent.fnbo19-1.fna&_nc_gid=rqLvRbOSEwzySUbE3sU1dQ&oh=00_AfYtoKi10g9LkRu-4X7AUfeFN5vL_sUlrYSEFaBGL3u_8g&oe=68C7B3F5" alt="Phiona Wanjala" />
+          <h3>Phiona Wanjala</h3>
+          <p><i class="fa-solid fa-phone"></i> +2547654321</p>
+          <p><i class="fa-solid fa-envelope"></i> phionawanjala@gmail.com</p>
+          <p><strong>Rank:</strong> Senior Member</p>
+        </div>
+        <div class="user-card">
+          <img src="https://scontent.fnbo1-1.fna.fbcdn.net/v/t39.30808-6/495582717_122099351288869949_3827579433281045767_n.jpg?_nc_cat=107&ccb=1-7&_nc_sid=a5f93a&_nc_eui2=AeE92UexzWcRW86Y3Sa7QK2B6dacGcTXYm7p1pwZxNdibmiSa4LhIO7qoq39DDtNonQQ83U4JjnVPgQE6W4A4Pmk&_nc_ohc=CQHkgWD1--MQ7kNvwEUpwIU&_nc_oc=AdnzEC4qXrGiaAIYIMgrodKVR3tgIigFIb0TxalKJtCLII-5tsJv4YoshZ8gJMIHQ3k&_nc_zt=23&_nc_ht=scontent.fnbo1-1.fna&_nc_gid=3hhmrTAIz9PMwxNSnsPHoA&oh=00_AfYEKDQZJEh0ivA1QP5EgDy7SXy4bNTsL5p3rgnpHM2nuQ&oe=68C781F9"Neema Everlyne" />
+          <h3>Neema Everlyne</h3>
+          <p><i class="fa-solid fa-phone"></i> +2547334455</p>
+          <p><i class="fa-solid fa-envelope"></i> neemaeverlyne@gmail.com</p>
+          <p><strong>Rank:</strong> Member</p>
+        </div>
+        <div class="user-card">
+          <img src="https://scontent.fnbo1-1.fna.fbcdn.net/v/t39.30808-6/540253894_122247729416061523_3279964478128478318_n.jpg?_nc_cat=108&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeE-2_Tih-8XsRlqJk4TcZDi8JkKU6INH-DwmQpTog0f4NDYi0CzIJ2l0E47uXKE3_q5gK43R0Z4dWJaKs2yp6_P&_nc_ohc=lffaKn2NJx8Q7kNvwG3dQL1&_nc_oc=Adkb8Y-vAuFfH3MHGDU9A-QptMSidqtXd7WHyg32rpD4o-8wVODtk1eLSk1FT4xtY1Q&_nc_zt=23&_nc_ht=scontent.fnbo1-1.fna&_nc_gid=-gcnj77BCyEdur89UbtCRg&oh=00_AfaCVdu-9RwAFhgqtPFI5EIr3wNl3JHL5HAZkrowk_1ltw&oe=68C790CF" alt="Job Wanjala" />
+          <h3>Job Wanjala</h3>
+          <p><i class="fa-solid fa-phone"></i> +254723344556</p>
+          <p><i class="fa-solid fa-envelope"></i> jobwanjala@gmail.com</p>
+          <p><strong>Rank:</strong> Member</p>
+        </div>
+        <div class="user-card">
+          <img src="https://scontent.fnbo1-1.fna.fbcdn.net/v/t39.30808-6/474516395_122135513300545715_5845787958549235879_n.jpg?_nc_cat=110&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeELoAVhA-ZP8dY4PucLUK8YS4yQOWlYRylLjJA5aVhHKciG7ZjNtfSq4G2eIV7eS8HbkZAvycSuigRoT6HahomJ&_nc_ohc=eYfQIu5Jty8Q7kNvwHPj1TQ&_nc_oc=Adl4FE17-hM-h5WuRCcIgf83gH_k8OURwkzXLhyLQ83UsQpx9lPUFEzdaQI6PZrO_so&_nc_zt=23&_nc_ht=scontent.fnbo1-1.fna&_nc_gid=GISPne6wdSr4Rzdm9gHwgw&oh=00_AfYnmXcbh2NT51McLGa9Fv_rPWGkYp-hcf7rY1_Cw8azDg&oe=68C78B28" alt="Annah Barasa" />
+          <h3>Anne Barasa</h3>
+          <p><i class="fa-solid fa-phone"></i> +2547455667</p>
+          <p><i class="fa-solid fa-envelope"></i> annebarasa@gmail.com</p>
+          <p><strong>Rank:</strong> Junior Member</p>
+        </div>
+         <div class="user-card">
+          <img src="https://scontent.fnbo1-1.fna.fbcdn.net/v/t39.30808-6/474516395_122135513300545715_5845787958549235879_n.jpg?_nc_cat=110&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeELoAVhA-ZP8dY4PucLUK8YS4yQOWlYRylLjJA5aVhHKciG7ZjNtfSq4G2eIV7eS8HbkZAvycSuigRoT6HahomJ&_nc_ohc=eYfQIu5Jty8Q7kNvwHPj1TQ&_nc_oc=Adl4FE17-hM-h5WuRCcIgf83gH_k8OURwkzXLhyLQ83UsQpx9lPUFEzdaQI6PZrO_so&_nc_zt=23&_nc_ht=scontent.fnbo1-1.fna&_nc_gid=GISPne6wdSr4Rzdm9gHwgw&oh=00_AfYnmXcbh2NT51McLGa9Fv_rPWGkYp-hcf7rY1_Cw8azDg&oe=68C78B28" alt="Annah Barasa" />
+          <h3>Sylvia Wekesa</h3>
+          <p><i class="fa-solid fa-phone"></i> +2547450067</p>
+          <p><i class="fa-solid fa-envelope"></i> wekesasylvia@gmail.com</p>
+          <p><strong>Rank:</strong>Member</p>
+        </div>
+      </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+  <button id="darkModeToggle" style="position:fixed;bottom:90px;right:32px;background:#388e3c;color:#fff;border:none;border-radius:50%;width:48px;height:48px;font-size:1.5rem;box-shadow:0 2px 12px #388e3c44;cursor:pointer;z-index:101;" title="Toggle dark mode"><i class="fa-solid fa-moon"></i></button>
+  <div class="footer-cta">
+        <h3>Stay Connected!</h3>
+        <p>Sign up for our newsletter to get the latest updates and events.</p>
+        <form>
+          <input type="email" id="newsletterEmail" placeholder="Your email" required>
+          <button type="submit">Subscribe</button>
+        </form>
+        <div class="footer-social">
+          <a href="https://facebook.com/communityawareness" target="_blank"><i class="fab fa-facebook-f"></i></a>
+          <a href="https://twitter.com/communityaware" target="_blank"><i class="fab fa-twitter"></i></a>
+          <a href="https://instagram.com/communityawareness" target="_blank"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+        <p style="margin-top:1rem;">&copy; 2025 Community Awareness. All rights reserved.</p>
+      </div>
+  <!-- Lightbox Overlay -->
+  <div id="lightboxOverlay" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(34,34,34,0.85);z-index:999;align-items:center;justify-content:center;">
+    <span style="position:absolute;top:32px;right:48px;font-size:2.5rem;color:#fff;cursor:pointer;z-index:1001;" onclick="closeLightbox()">&times;</span>
+    <img id="lightboxImg" src="" style="max-width:90vw;max-height:80vh;border-radius:16px;box-shadow:0 8px 32px #388e3c88;z-index:1000;" />
+  </div>
+  <button id="scrollTopBtn" title="Back to top"><span>&uarr;</span></button>
+  <script>
+    // Data for events and blog posts
+    const events = [
+      { title: 'Community Tree Planting Drive', date: 'Sep 20, 2025', desc: 'Join us for a tree planting drive. All tools provided. Meet at the community center at 9am.', type: 'upcoming', sortDate: '2025-09-20' },
+      { title: 'Beach Cleanup & Awareness Campaign', date: 'Aug 15, 2025', desc: 'Thank you to all volunteers who joined our beach cleanup! See photos in our gallery.', type: 'past', sortDate: '2025-08-15' },
+      { title: 'Plastic-Free July Workshop', date: 'Jul 10, 2025', desc: 'A month-long campaign to reduce plastic use. Workshop resources available for download.', type: 'past', sortDate: '2025-07-10' }
+    ];
+    const blogs = [
+      { title: 'How We Planted 500 Trees in a Day', desc: 'Our latest tree planting event brought together over 100 volunteers. Read how we made it happen and the impact on our community.', date: '2025-09-21', type: 'recent' },
+      { title: 'Meet Our Youngest Volunteer', desc: 'At just 12 years old, Amina inspired everyone with her dedication to keeping our beaches clean. Discover her story!', date: '2025-08-16', type: 'recent' },
+      { title: 'Plastic-Free July: Success & Challenges', desc: 'We recap our month-long campaign to reduce plastic use, including tips, challenges, and community feedback.', date: '2025-07-31', type: 'older' }
+    ];
+    // Render event cards
+    function renderEvents() {
+      const filter = document.getElementById('eventFilter').value;
+      const sort = document.getElementById('eventSort').value;
+      let filtered = events.filter(e => filter === 'all' ? true : e.type === filter);
+      filtered = filtered.sort((a, b) => sort === 'asc' ? a.sortDate.localeCompare(b.sortDate) : b.sortDate.localeCompare(a.sortDate));
+      const container = document.getElementById('eventCards');
+      container.innerHTML = '';
+      filtered.forEach(e => {
+        const btn = document.createElement('button');
+        btn.className = 'event-card';
+        btn.onclick = () => openEventModal(e.title, e.date, e.desc);
+        btn.innerHTML = `<strong>${e.date}:</strong> ${e.title} <span style="color:${e.type==='upcoming'?'#388e3c':'#b2dfdb'};font-weight:bold;">(${e.type.charAt(0).toUpperCase()+e.type.slice(1)})</span>`;
+        container.appendChild(btn);
+      });
+    }
+    document.getElementById('eventFilter').onchange = renderEvents;
+    document.getElementById('eventSort').onchange = renderEvents;
+    renderEvents();
+    // Render blog cards
+    function renderBlogs() {
+      const filter = document.getElementById('blogFilter').value;
+      const sort = document.getElementById('blogSort').value;
+      let filtered = blogs.filter(b => filter === 'all' ? true : b.type === filter);
+      filtered = filtered.sort((a, b) => sort === 'asc' ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date));
+      const container = document.getElementById('blogCards');
+      container.innerHTML = '';
+      filtered.forEach(b => {
+        const btn = document.createElement('button');
+        btn.className = 'blog-card';
+        btn.onclick = () => openBlogModal(b.title, b.desc);
+        btn.innerHTML = `<h3 style=\"color:#388e3c;\">${b.title}</h3><p>${b.desc.substring(0,80)}...</p>`;
+        container.appendChild(btn);
+      });
+    }
+    document.getElementById('blogFilter').onchange = renderBlogs;
+    document.getElementById('blogSort').onchange = renderBlogs;
+    renderBlogs();
+    // Interactive modals for events and blog/news
+    function openEventModal(title, date, desc) {
+      document.getElementById('eventModalTitle').textContent = title;
+      document.getElementById('eventModalDate').textContent = date;
+      document.getElementById('eventModalDesc').textContent = desc;
+      document.getElementById('eventModal').style.display = 'flex';
+    }
+    function closeEventModal() {
+      document.getElementById('eventModal').style.display = 'none';
+    }
+    function openBlogModal(title, desc) {
+      document.getElementById('blogModalTitle').textContent = title;
+      document.getElementById('blogModalDesc').textContent = desc;
+      document.getElementById('blogModal').style.display = 'flex';
+    }
+    function closeBlogModal() {
+      document.getElementById('blogModal').style.display = 'none';
+    }
+    // Show loading spinner on page transitions
+    window.addEventListener('beforeunload', function() {
+      document.getElementById('loadingSpinner').style.display = 'flex';
+    });
+    // Contact form validation and feedback
+    function submitContactForm() {
+      const name = document.getElementById('contactName').value.trim();
+      const email = document.getElementById('contactEmail').value.trim();
+      const message = document.getElementById('contactMessage').value.trim();
+      if (name.length < 3) {
+        alert('Name must be at least 3 characters.');
+        return false;
+      }
+      if (!email.includes('@')) {
+        alert('Please enter a valid email.');
+        return false;
+      }
+      if (message.length < 10) {
+        alert('Message must be at least 10 characters.');
+        return false;
+      }
+      alert('Thank you for contacting us! We will get back to you soon.');
+      document.getElementById('contactForm').reset();
+      return false;
+    }
+
+    // Dark mode toggle
+    document.getElementById('darkModeToggle').onclick = function() {
+      document.body.classList.toggle('dark-mode');
+      if(document.body.classList.contains('dark-mode')) {
+        document.body.style.background = 'linear-gradient(120deg, #222 0%, #333 100%)';
+        document.body.style.color = '#e8f5e9';
+      } else {
+        document.body.style.background = 'linear-gradient(120deg, #e8f5e9 0%, #b2dfdb 100%, #43a047 100%)';
+        document.body.style.color = '#22543d';
+      }
+    };
+    // Newsletter Signup
+    function subscribeNewsletter() {
+      const email = document.getElementById('newsletterEmail').value;
+      if (!email || !email.includes('@')) {
+        alert('Please enter a valid email address.');
+        return false;
+      }
+      alert('Thank you for subscribing!');
+      document.getElementById('newsletterEmail').value = '';
+      return false;
+    }
+// --- Reliable Gallery Slider for 4 Images ---
+document.addEventListener('DOMContentLoaded', function() {
+  let galleryCurrentSlide = 0;
+  const gallerySlides = document.getElementById('slides');
+  const galleryImages = gallerySlides ? gallerySlides.querySelectorAll('img') : [];
+  const galleryTotalSlides = galleryImages.length;
+  const galleryDots = document.getElementById('galleryDots');
+  let galleryAutoplayTimer;
+  let galleryAutoplayPaused = false;
+  const galleryAutoplaySpeed = 4000;
+
+  function showGallerySlide(idx) {
+    galleryImages.forEach((img, i) => img.classList.remove('active'));
+    galleryImages[idx].classList.add('active');
+    updateGalleryDots();
+  }
+
+  function changeGallerySlide(direction) {
+    galleryCurrentSlide += direction;
+    if (galleryCurrentSlide < 0) galleryCurrentSlide = galleryTotalSlides - 1;
+    if (galleryCurrentSlide >= galleryTotalSlides) galleryCurrentSlide = 0;
+    showGallerySlide(galleryCurrentSlide);
+    resetGalleryAutoplay();
+  }
+
+  function goToGallerySlide(idx) {
+    galleryCurrentSlide = idx;
+    showGallerySlide(galleryCurrentSlide);
+    resetGalleryAutoplay();
+  }
+
+  function renderGalleryDots() {
+    if (!galleryDots) return;
+    galleryDots.innerHTML = '';
+    for (let i = 0; i < galleryTotalSlides; i++) {
+      const dot = document.createElement('span');
+      dot.style.cssText = 'display:inline-block;width:12px;height:12px;margin:0 5px;background:#388e3c;border-radius:50%;cursor:pointer;opacity:0.5;transition:opacity 0.2s;';
+      dot.onclick = () => goToGallerySlide(i);
+      if (i === galleryCurrentSlide) dot.style.opacity = '1';
+      galleryDots.appendChild(dot);
+    }
+  }
+
+  function updateGalleryDots() {
+    if (!galleryDots) return;
+    Array.from(galleryDots.children).forEach((dot, i) => {
+      dot.style.opacity = (i === galleryCurrentSlide) ? '1' : '0.5';
+    });
+  }
+
+  function startGalleryAutoplay() {
+    galleryAutoplayTimer = setInterval(() => {
+      if (!galleryAutoplayPaused) changeGallerySlide(1);
+    }, galleryAutoplaySpeed);
+  }
+
+  function resetGalleryAutoplay() {
+    clearInterval(galleryAutoplayTimer);
+    startGalleryAutoplay();
+  }
+
+  gallerySlides.onmouseenter = function() { galleryAutoplayPaused = true; };
+  gallerySlides.onmouseleave = function() { galleryAutoplayPaused = false; };
+
+  if (galleryImages.length > 0) {
+    galleryCurrentSlide = 0;
+    showGallerySlide(galleryCurrentSlide);
+    renderGalleryDots();
+    startGalleryAutoplay();
+  }
+});
+    // Carousel feature
+    function changeSlide(direction) {
+      const slides = document.querySelectorAll('.carousel-slide');
+      slides[currentSlide].classList.remove('active');
+      currentSlide = (currentSlide + direction + slides.length) % slides.length;
+      slides[currentSlide].classList.add('active');
+    }
+    // Animated Counters
+    function animateCounters() {
+      document.querySelectorAll('.counter').forEach(counter => {
+        const target = +counter.getAttribute('data-target');
+        let count = 0;
+        const increment = Math.max(1, Math.ceil(target / 60));
+        function update() {
+          count += increment;
+          if (count > target) count = target;
+          counter.textContent = count;
+          if (count < target) requestAnimationFrame(update);
+        }
+        update();
+      });
+    }
+    document.addEventListener('DOMContentLoaded', animateCounters);
+      // Animated entrance for cards
+      document.addEventListener('DOMContentLoaded', function() {
+        const animatedEls = document.querySelectorAll('.user-card, .testimonial-card, .counter-card');
+        animatedEls.forEach((el, i) => {
+          setTimeout(() => {
+            el.classList.add('visible');
+          }, 200 + i * 120);
+        });
+      });
+      // Help/Chat button click
+      document.getElementById('helpBtn').onclick = function() {
+        alert('How can we help you today?');
+      };
+    function showSection(id) {
+      const sections = ['home','awareness','gallery','volunteer','contact', 'users'];
+      sections.forEach(s => {
+        const el = document.getElementById(s);
+        if (el) {
+          el.style.display = (s === id) ? 'block' : 'none';
+          if (s === id) {
+            setTimeout(() => el.classList.add('visible'), 10);
+          } else {
+            el.classList.remove('visible');
+          }
+        }
+      });
+    }
+    // Gallery Lightbox
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxOverlay').style.display = 'flex';
+    }
+    function closeLightbox() {
+      document.getElementById('lightboxOverlay').style.display = 'none';
+    }
+    document.getElementById('lightboxOverlay').addEventListener('click', function(e) {
+      if (e.target === this) closeLightbox();
+    });
+    // Show/hide scroll-to-top button
+    const scrollBtn = document.getElementById('scrollTopBtn');
+    window.addEventListener('scroll', function() {
+      if (window.scrollY > 300) {
+        scrollBtn.style.display = 'flex';
+      } else {
+        scrollBtn.style.display = 'none';
+      }
+    });
+    scrollBtn.addEventListener('click', function() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    // Reveal the first section on load
+    document.addEventListener('DOMContentLoaded', function() {
+      const firstSection = document.getElementById('home');
+      if (firstSection) {
+        firstSection.classList.add('visible');
+      }
+    });
+  // ...existing code...
+    function validateForm() {
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      if (name.length < 3) {
+        alert('Name must be at least 3 characters.');
+        return false;
+      }
+      if (!email.includes('@')) {
+        alert('Please enter a valid email.');
+        return false;
+      }
+      const phoneRegex = /^[0-9]{10,15}$/;
+      if (!phoneRegex.test(phone)) {
+        alert('Phone must be 10 to 15 digits.');
+        return false;
+      }
+      alert('Registration successful! Thank you for volunteering.');
+      document.getElementById('volunteerForm').reset();
+      return false;
+    }
+  </script>
+
+  </script>
+    </body>
+</html>
